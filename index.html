@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Music Bingo</title>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🎵</text></svg>" />
+</head>
+<body>
+  <header>
+    <h1>🎵 Музикално Бинго</h1>
+    <p>Локален плейър, генератор на карти и проверка</p>
+  </header>
+
+  <main>
+    <!-- Секция 1: Зареждане на песни -->
+    <section  class="card no-print">
+      <h2>1. Зареждане на MP3 песни</h2>
+      <div class="controls-row">
+        <label for="folderInput" class="btn">📁 Избери папка с MP3</label>
+        <input type="file" id="folderInput" webkitdirectory directory multiple accept="audio/mp3,audio/*" />
+
+        <label for="filesInput" class="btn btn-secondary">🎵 Или избери отделни файлове</label>
+        <input type="file" id="filesInput" multiple accept="audio/mp3,audio/*" />
+
+        <span id="songCount" class="status-badge">Заредени песни: 0</span>
+      </div>
+
+      <ul id="songList" class="song-list">
+        <li>Все още няма заредени песни. Избери папка с MP3 файлове.</li>
+      </ul>
+
+      <!-- Тестов плейър -->
+      <div class="player-box">
+        <div class="controls-row">
+          <button id="testPlayBtn" class="btn" disabled>▶️ Тест: Пусни случайна песен (15 сек)</button>
+          <button id="stopBtn" class="btn btn-danger" disabled>⏹️ Спри</button>
+        </div>
+        <div id="nowPlaying" class="now-playing">Готов за тест...</div>
+        <div id="timerDisplay" class="timer-text">Оставащо време: --</div>
+      </div>
+    </section>
+    <!-- Секция 2: Генератор на бинго карти -->
+    <section class="card">
+      <div class="no-print">
+        <h2>2. Генератор на бинго карти</h2>
+        <div class="controls-row">
+          <label class="field-label">
+            Размер на решетката
+            <select id="gridSizeSelect">
+              <option value="3">3 x 3 (9 песни)</option>
+              <option value="4">4 x 4 (16 песни)</option>
+              <option value="5" selected>5 x 5 (25 песни)</option>
+            </select>
+          </label>
+
+          <label class="field-label">
+            Брой карти
+            <input type="number" id="cardCountInput" min="1" max="100" value="8" style="width: 90px;" />
+          </label>
+
+          <label class="field-label">
+            Код на играта (Seed)
+            <input type="text" id="seedInput" value="BINGO2026" style="width: 140px;" />
+          </label>
+
+          <label class="field-label" style="justify-content: flex-end; padding-top: 18px;">
+            <span>
+              <input type="checkbox" id="freeCenterCheckbox" checked />
+              FREE в центъра (при нечетна решетка)
+            </span>
+          </label>
+        </div>
+
+        <div class="controls-row">
+          <button id="generateCardsBtn" class="btn" disabled>🎲 Генерирай карти</button>
+          <button id="printCardsBtn" class="btn btn-secondary" disabled>🖨️ Принтирай картите</button>
+          <span id="generatorInfo" class="status-badge">Нужни са поне 9 песни</span>
+        </div>
+      </div>
+
+      <div id="cardsContainer" class="bingo-grid-preview"></div>
+    </section>
+    <!-- Секция 3: Пулт на водещия -->
+    <section class="card no-print">
+      <h2>3. Пулт на водещия (Игра на живо)</h2>
+
+      <div class="controls-row">
+        <label class="field-label">
+          Продължителност (сек)
+          <input type="number" id="snippetDurationInput" min="5" max="90" value="20" style="width: 100px;" />
+        </label>
+
+        <label class="field-label">
+          Старт от секунда
+          <input type="number" id="snippetStartInput" min="0" max="240" value="30" style="width: 100px;" />
+        </label>
+
+        <label class="field-label" style="justify-content: flex-end; padding-top: 18px;">
+          <span>
+            <input type="checkbox" id="hideTitleCheckbox" checked />
+            Скрий заглавието докато свири
+          </span>
+        </label>
+      </div>
+
+      <div class="controls-row">
+        <button id="nextSongBtn" class="btn" disabled>🎵 Следваща песен</button>
+        <button id="revealTitleBtn" class="btn btn-secondary" disabled>👁️ Покажи заглавието</button>
+        <button id="stopHostAudioBtn" class="btn btn-danger" disabled>⏹️ Спри звука</button>
+        <button id="resetGameBtn" class="btn btn-secondary" disabled>🔄 Нова игра</button>
+        <button id="openDisplayBtn" class="btn btn-secondary">🖥️ Отвори екран</button>
+        <button id="celebrateWinBtn" class="btn" style="background-color: #eab308; color: #0f172a;">🏆 Победа! (Фанфар)</button>
+        <span id="remainingSongsBadge" class="status-badge">Изиграни: 0 / Остават: 0</span>
+      </div>
+
+      <div class="controls-row" style="margin-top: 8px;">
+        <label class="btn btn-secondary" style="cursor: pointer;">
+          📣 Файл за „Линия“
+          <input type="file" id="lineAudioInput" accept="audio/*" hidden />
+        </label>
+        <span id="lineAudioStatus" class="timer-text">Линия: вграден тон</span>
+
+        <label class="btn btn-secondary" style="cursor: pointer;">
+          🏆 Файл за победа
+          <input type="file" id="victoryAudioInput" accept="audio/*" hidden />
+        </label>
+        <span id="victoryAudioStatus" class="timer-text">Победа: не е избран файл</span>
+      </div>
+
+      <div class="host-stage">
+        <div id="hostStatusText" class="timer-text">Зареди песни, за да стартираш играта.</div>
+        <div id="hostSongTitle" class="mystery-title">---</div>
+        <div id="hostTimerText" class="timer-text">Таймер: --</div>
+      </div>
+
+      <div class="history-box">
+        <h3>История на изиграните песни</h3>
+        <div id="playedHistoryContainer" class="history-chips">
+          <span class="timer-text">Все още няма изиграни песни.</span>
+        </div>
+      </div>
+
+    </section>
+    <!-- Секция 4: Проверка на карти и запазване на игра -->
+    <section class="card no-print">
+      <h2>4. Проверка за „Линия“ и „Бинго“ + Запис на играта</h2>
+
+      <div class="controls-row">
+        <label class="field-label">
+          Пауза между песни (сек, за авто-режим)
+          <input type="number" id="autoPauseInput" min="2" max="120" value="10" style="width: 120px;" />
+        </label>
+
+        <label class="field-label" style="justify-content: flex-end; padding-top: 18px;">
+          <span>
+            <input type="checkbox" id="autoRevealCheckbox" checked />
+            Показвай заглавието след края на откъса
+          </span>
+        </label>
+
+        <div style="padding-top: 18px; display: flex; gap: 8px; flex-wrap: wrap;">
+          <button id="startAutoBtn" class="btn" disabled>▶️ Старт авто-режим</button>
+          <button id="stopAutoBtn" class="btn btn-danger" disabled>⏹️ Спри авто-режим</button>
+        </div>
+      </div>
+
+      <hr style="border: 0; border-top: 1px solid #334155; margin: 16px 0;" />
+
+      <div class="controls-row">
+        <label class="field-label">
+          Номер на карта за проверка
+          <input type="number" id="checkCardNumberInput" min="1" placeholder="напр. 3" style="width: 140px;" />
+        </label>
+
+        <div style="padding-top: 18px; display: flex; gap: 8px; flex-wrap: wrap;">
+          <button id="checkCardBtn" class="btn">🔍 Провери карта</button>
+          <button type="button" id="playLineSoundBtn" class="btn">🔔 Сигнал „Линия“</button>
+          <button id="exportGameBtn" class="btn btn-secondary" disabled>💾 Запази игра (JSON)</button>
+          <label for="importGameInput" class="btn btn-secondary">📂 Зареди игра (JSON)</label>
+          <input type="file" id="importGameInput" accept=".json,application/json" />
+        </div>
+      </div>
+
+      <div id="checkResultContainer" class="check-result-box">
+        <div id="checkStatusText" class="check-status status-none">
+          Генерирай карти и изиграй поне една песен, за да проверяваш за линия или бинго.
+        </div>
+        <div id="checkDetailsText" class="timer-text"></div>
+        <div id="checkGridVisual" class="check-grid"></div>
+      </div>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>

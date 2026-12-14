@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Музикално Бинго – Екран</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🎵</text></svg>" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body class="display-body">
+  <main class="display-stage">
+    <div id="displayRoundBadge" class="display-round-badge">Музикално Бинго</div>
+    <h1 id="displaySongTitle" class="display-song-title hidden-song">Познай песента</h1>
+
+    <footer id="historyFooter" class="display-history-footer">
+      <div class="display-history-title">Изиграни песни</div>
+      <div id="displayHistory" class="display-history-list"></div>
+    </footer>
+  </main>
+
+  <script>
+    const displayRoundBadge = document.getElementById('displayRoundBadge');
+    const displaySongTitle = document.getElementById('displaySongTitle');
+    const historyFooter = document.getElementById('historyFooter');
+    const displayHistory = document.getElementById('displayHistory');
+
+   function applyDisplayState(payload) {
+      if (!payload) return;
+      const { roundNumber, songTitle, isPlaying, history, isVictory } = payload;
+
+      document.body.classList.toggle('is-playing-bg', Boolean(isPlaying));
+
+      if (isVictory) {
+        const roundLabel = roundNumber > 0 ? `Рунд #${roundNumber}` : 'Финал';
+        displayRoundBadge.textContent = `🎉 Имаме победител! · ${roundLabel}`;
+        displayRoundBadge.classList.add('victory-badge');
+
+        const lastSong = Array.isArray(history) && history.length > 0
+          ? history[history.length - 1].title
+          : (songTitle || 'ПОБЕДА!');
+        displaySongTitle.textContent = lastSong;
+        displaySongTitle.classList.remove('hidden-song');
+        displaySongTitle.classList.add('celebrate-shake');
+      } else {
+        displayRoundBadge.textContent = roundNumber > 0 ? `Рунд #${roundNumber}` : 'Музикално Бинго';
+        displayRoundBadge.classList.remove('victory-badge');
+
+        displaySongTitle.textContent = 'Познай песента';
+        displaySongTitle.classList.add('hidden-song');
+        displaySongTitle.classList.remove('celebrate-shake');
+      }
+
+      if (isVictory && Array.isArray(history) && history.length > 0) {
+        historyFooter.classList.add('visible');
+        displayHistory.innerHTML = '';
+        history.forEach((item) => {
+          const chip = document.createElement('span');
+          chip.className = 'display-chip';
+          chip.textContent = `#${item.roundNumber}: ${item.title}`;
+          displayHistory.appendChild(chip);
+        });
+      } else {
+        historyFooter.classList.remove('visible');
+        displayHistory.innerHTML = '';
+      }
+    }
+
+    // Директно приемане на съобщения от прозореца на водещия (работи и при file://)
+    window.addEventListener('message', (event) => {
+      if (event.data && event.data.type === 'BINGO_STATE') {
+        applyDisplayState(event.data.payload);
+      }
+    });
+  </script>
+</body>
+</html>
