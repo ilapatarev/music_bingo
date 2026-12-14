@@ -2,7 +2,8 @@
 
 A simple, no-fuss Music Bingo app built just for fun and live game nights.
 
-🎮 **Play Live:** ##[https://ilapatarev.github.io/music_bingo/](https://ilapatarev.github.io/music_bingo/)
+🎮 **Play Live:** 
+## [https://ilapatarev.github.io/music_bingo/](https://ilapatarev.github.io/music_bingo/)
 
 ## What It Does
 - **Host Controls:** Load local music tracks, run rounds manually or on auto mode, and check bingo cards.
